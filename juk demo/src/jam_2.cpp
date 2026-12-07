@@ -1,171 +1,164 @@
 #include <Arduino.h>
-const int P1 = 23; // the number of the pushbutton pin
-const int HP = 22;
-// variables will change:
-int button1State = 0;
 
-long do1 = 3058;
-long re1 = 2724;
-long mi1 = 2427;
-long fa1 = 2290;
-long sol1 = 2040;
-long la1 = 1818;
-long si1 = 1619;
-long do2 = 1529;
-long re2 = 1362;
-long mi2 = 1213;
-long fa2 = 1145;
-long sol2 = 1020;
-long la2 = 909;
-long si2 = 808;
-long do3 = 764;
-long re3 = 681;
-long mi3 = 606;
-long fa3 = 572;
-long sol3 = 510;
-long la3 = 454;
-long si3 = 404;
-long do4 = 382;
-long re4 = 340;
-long mi4 = 303;
-long fa4 = 286;
-long sol4 = 255;
-long la4 = 227;
-long si4 = 202;
-long do5 = 191;
-long re5 = 170;
-long mi5 = 151;
-long fa5 = 143;
-long sol5 = 127;
-long la5 = 113;
-long si5 = 101;
-long do6 = 95;
+const int P1 = 23;  // Pushbutton pin
+const int HP = 22;  // Passive piezo buzzer pin
 
-int b1memo = button1State;
+// Note half-periods in microseconds.
+const long do1  = 3058;
+const long re1  = 2724;
+const long mi1  = 2427;
+const long fa1  = 2290;
+const long sol1 = 2040;
+const long la1  = 1818;
+const long si1  = 1619;
 
-int Selector = 10;
+const long do2  = 1529;
+const long re2  = 1362;
+const long mi2  = 1213;
+const long fa2  = 1145;
+const long sol2 = 1020;
+const long la2  = 909;
+const long si2  = 808;
 
-long temp = 20000;
-long ftemp = temp / 2;
-long ltemp = temp * 1.5;
-long wtemp = temp * 2;
-int decl = 5000;
-int syl = 20;
-int nsyl = 5;
+const long do3  = 764;
+const long re3  = 681;
+const long mi3  = 606;
+const long fa3  = 572;
+const long sol3 = 510;
+const long la3  = 454;
+const long si3  = 404;
 
-void check()
+const long do4  = 382;
+const long re4  = 340;
+const long mi4  = 303;
+const long fa4  = 286;
+const long sol4 = 255;
+const long la4  = 227;
+const long si4  = 202;
+
+const long do5  = 191;
+const long re5  = 170;
+const long mi5  = 151;
+const long fa5  = 143;
+const long sol5 = 127;
+const long la5  = 113;
+const long si5  = 101;
+
+const long do6  = 95;
+
+// Original tempo values converted to milliseconds.
+// In the original code, splay() used 10 microseconds per loop:
+// temp = 20000 loops = 200 ms
+// ftemp = 10000 loops = 100 ms
+// ltemp = 30000 loops = 300 ms
+// wtemp = 40000 loops = 400 ms
+const unsigned long temp  = 200;  // Normal note: 200 ms
+const unsigned long ftemp = temp/2;  // Short note: 100 ms
+const unsigned long ltemp = temp/1.5;  // Long note: 300 ms
+const unsigned long wtemp = temp*2;  // Very long note: 400 ms
+
+const int syl = 20;  // Pause between notes in milliseconds
+
+int currentButtonState = HIGH;
+int lastButtonState = HIGH;
+
+void playNote(long noteHalfPeriod, unsigned long durationMs)
 {
-  // read the state of the pushbutton value:
-  b1memo = button1State;
-  button1State = digitalRead(P1);
-}
-void splay(int note, long lgt)
-{
-  check();
-  int phase = 0;
-  
-  
-  Serial.println("play "+ String(note) + " for " + String(lgt) + " microseconds");
-  while (lgt)
+  unsigned long startTime = millis();
+  bool buzzerState = LOW;
+
+  while (millis() - startTime < durationMs)
   {
-  
-    lgt = lgt - 1;
-    if (phase == note)
-    {
-      if (digitalRead(HP) == 0x1)
-      {
-        digitalWrite(HP, LOW);
-      }
-      else
-      {
-        digitalWrite(HP, HIGH);
-      }
-      phase = 0;
-    }
-    phase = phase + 1;
-    delayMicroseconds(10);
-  }
-  
-  
-}
+    buzzerState = !buzzerState;
+    digitalWrite(HP, buzzerState);
 
-void repaire()
-{
-  syl = 20;
-  nsyl = 5;
+    // Toggle every half-period to create the note frequency.
+    delayMicroseconds(noteHalfPeriod);
+  }
+
+  // Stop the buzzer after each note.
+  digitalWrite(HP, LOW);
 }
 
 void mus7()
 {
-  Serial.println("play track 7");
-  splay(mi1, ftemp);
-  delay(syl);
-  splay(fa1, ftemp);
-  delay(syl);
-  splay(mi1, ftemp);
-  delay(syl);
-  splay(mi1, temp);
-  delay(syl);
-  splay(do1, ftemp);
-  delay(syl);
-  splay(fa1, temp);
-  delay(syl);
-  splay(re1, ftemp);
+  Serial.println("Playing track 7");
+
+  playNote(mi1, ftemp);
   delay(syl);
 
-  splay(mi1, ftemp);
-  delay(syl);
-  splay(fa1, ftemp);
-  delay(syl);
-  splay(mi1, ftemp);
-  delay(syl);
-  splay(mi1, temp);
-  delay(syl);
-  splay(do1, ftemp);
-  delay(syl);
-  splay(fa1, temp);
-  delay(syl);
-  splay(re1, ftemp);
-  delay(syl);
-  splay(do1, ftemp);
+  playNote(fa5, ftemp);
   delay(syl);
 
- 
+  playNote(mi4, ftemp);
   delay(syl);
+
+  playNote(mi2, temp);
+  delay(syl);
+
+  playNote(do1, ftemp);
+  delay(syl);
+
+  playNote(fa1, temp);
+  delay(syl);
+
+  playNote(re1, ftemp);
+  delay(syl);
+
+  playNote(mi3, ftemp);
+  delay(syl);
+
+  playNote(fa4, ftemp);
+  delay(syl);
+
+  playNote(mi1, ftemp);
+  delay(syl);
+
+  playNote(mi1, temp);
+  delay(syl);
+
+  playNote(do1, ftemp);
+  delay(syl);
+
+  playNote(fa1, temp);
+  delay(syl);
+
+  playNote(re1, ftemp);
+  delay(syl);
+
+  playNote(do1, ftemp);
+  delay(syl);
+
   delay(150);
 }
 
-
-void SelApp()
-{
-  if (button1State == 0)
-  {
-    Serial.println("turn on the musik");
-    mus7();
-  }
-}
-
-
 void setup()
 {
-  // initialize the LED pin as an output:
- Serial.begin(115200);
+  Serial.begin(115200);
   delay(1000);
 
   pinMode(HP, OUTPUT);
-    // initialize the pushbutton pin as an input:
   pinMode(P1, INPUT_PULLUP);
 
+  digitalWrite(HP, LOW);
+
   Serial.println("ESP32 started");
-
-
+  Serial.println("Press the button to play the song");
 }
+
 void loop()
 {
-  
-  check();
+  currentButtonState = digitalRead(P1);
 
-  SelApp();
-  repaire();
+  // INPUT_PULLUP means LOW = button pressed.
+  // This detects only the transition from released to pressed.
+  if (lastButtonState == HIGH && currentButtonState == LOW)
+  {
+    Serial.println("Button pressed");
+    mus7();
+  }
+
+  lastButtonState = currentButtonState;
+
   delay(10);
 }
