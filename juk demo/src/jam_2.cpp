@@ -1,7 +1,34 @@
 #include <Arduino.h>
+#include <iostream>
+#include <list>
+#include <Keypad.h>
+
 
 const int P1 = 23;  // Pushbutton pin
 const int HP = 22;  // Passive piezo buzzer pin
+const byte ROWS = 4; //The dimensions for the keypad. 
+const byte COLS = 4; //A 4 by 4.
+
+//The keypad layout
+char keys[ROWS][COLS] = {
+  {'1', '2', '3', 'A'},
+  {'4', '5', '6', 'B'},
+  {'7', '8', '9', 'C'},
+  {'*', '0', '#', 'D'}
+};
+
+//The ESP32 GPIO connections (To be maybe changed). I am doing this without the board so no debugging possible rn.
+byte rowPins[ROWS] = {13, 12, 14, 27};
+byte colPins[COLS] = {26, 25, 33, 32};
+
+//This creates a keypad object.
+Keypad keypad = Keypad(
+  makeKeymap(keys),
+  rowPins,
+  colPins,
+  ROWS,
+  COLS
+);
 
 // Note half-periods in microseconds.
 const long do1  = 3058;
@@ -46,12 +73,6 @@ const long si5  = 101;
 
 const long do6  = 95;
 
-// Original tempo values converted to milliseconds.
-// In the original code, splay() used 10 microseconds per loop:
-// temp = 20000 loops = 200 ms
-// ftemp = 10000 loops = 100 ms
-// ltemp = 30000 loops = 300 ms
-// wtemp = 40000 loops = 400 ms
 const unsigned long temp  = 200;  // Normal note: 200 ms
 const unsigned long ftemp = temp/2;  // Short note: 100 ms
 const unsigned long ltemp = temp/1.5;  // Long note: 300 ms
@@ -59,8 +80,17 @@ const unsigned long wtemp = temp*2;  // Very long note: 400 ms
 
 const int syl = 20;  // Pause between notes in milliseconds
 
+std::list<std::array<int, 3>> s7 = {
+    {mi1, ftemp,syl}, {fa5, ftemp,syl}, {mi4, ftemp,syl}, {mi2, temp,syl},
+    {do1, ftemp,syl}, {fa1, temp,syl}, {re1, ftemp,syl}, {mi3, ftemp,syl},
+    {fa4, ftemp,syl}, {mi1, ftemp,syl}, {mi1, temp,syl}, {do1, ftemp,syl},
+    {fa1, temp,syl}, {re1, ftemp,syl}, {do1, ftemp,syl}};
+
+
+
 int currentButtonState = HIGH;
 int lastButtonState = HIGH;
+
 
 void playNote(long noteHalfPeriod, unsigned long durationMs)
 {
@@ -83,51 +113,12 @@ void playNote(long noteHalfPeriod, unsigned long durationMs)
 void mus7()
 {
   Serial.println("Playing track 7");
-
-  playNote(mi1, ftemp);
-  delay(syl);
-
-  playNote(fa5, ftemp);
-  delay(syl);
-
-  playNote(mi4, ftemp);
-  delay(syl);
-
-  playNote(mi2, temp);
-  delay(syl);
-
-  playNote(do1, ftemp);
-  delay(syl);
-
-  playNote(fa1, temp);
-  delay(syl);
-
-  playNote(re1, ftemp);
-  delay(syl);
-
-  playNote(mi3, ftemp);
-  delay(syl);
-
-  playNote(fa4, ftemp);
-  delay(syl);
-
-  playNote(mi1, ftemp);
-  delay(syl);
-
-  playNote(mi1, temp);
-  delay(syl);
-
-  playNote(do1, ftemp);
-  delay(syl);
-
-  playNote(fa1, temp);
-  delay(syl);
-
-  playNote(re1, ftemp);
-  delay(syl);
-
-  playNote(do1, ftemp);
-  delay(syl);
+ for (const auto& i : s7)
+  {
+    playNote(i[0], i[1]);
+    delay(i[2]);
+  }
+  
 
   delay(150);
 }
@@ -148,17 +139,75 @@ void setup()
 
 void loop()
 {
-  currentButtonState = digitalRead(P1);
+    char button = keypad.getKey();
 
-  // INPUT_PULLUP means LOW = button pressed.
-  // This detects only the transition from released to pressed.
-  if (lastButtonState == HIGH && currentButtonState == LOW)
-  {
-    Serial.println("Button pressed");
-    mus7();
-  }
+    if (button)
+    {
+        switch (button)
+        {
+            case '1':
+                // mus1();
+                break;
 
-  lastButtonState = currentButtonState;
+            case '2':
+                // mus2();
+                break;
 
-  delay(10);
+            case '3':
+                // mus3();
+                break;
+
+            case '4':
+                // mus4();
+                break;
+
+            case '5':
+                // mus5();
+                break;
+
+            case '6':
+                // mus6();
+                break;
+
+            case '7':
+                mus7();
+                break;
+
+            case '8':
+                // mus8();
+                break;
+
+            case '9':
+                // mus9();
+                break;
+
+            case '0':
+                // mus0();
+                break;
+
+            case 'A':
+                Serial.println("A pressed");
+                break;
+
+            case 'B':
+                Serial.println("B pressed");
+                break;
+
+            case 'C':
+                Serial.println("C pressed");
+                break;
+
+            case 'D':
+                Serial.println("D pressed");
+                break;
+
+            case '*':
+                Serial.println("Star pressed");
+                break;
+
+            case '#':
+                Serial.println("Hash pressed");
+                break;
+        }
+    }
 }
