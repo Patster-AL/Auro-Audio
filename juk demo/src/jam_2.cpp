@@ -1,14 +1,15 @@
-//Tracks are only defined but never called because The button needs to be defined first
-
 #include <Arduino.h>
+#include <iostream>
+#include <list>
+#include <array>
 
-//const int P1 = 23;  // Pushbutton pin
 const int HP = 22;  // Passive piezo buzzer pin
 
 const int BTN_MARIO   = 23;  // Button 1
 const int BTN_TETRIS  = 18;  // Button 2
 const int BTN_POKEMON = 19;  // Button 3
 const int BTN_ZELDA   = 21;  // Button 4
+const int BTN_S7 = 25; //Button 5
 
 // Note half-periods in microseconds.
 const long do1  = 3058;
@@ -53,33 +54,79 @@ const long si5  = 101;
 
 const long do6  = 95;
 
-// Extra notes needed for Mario and Zelda (same scale, flattened notes)
+// Extra notes for Mario and Zelda (same scale, flattened notes)
 const long te2 = 858;   // flat 7th
 const long le2 = 963;   // flat 6th
 
 const long REST = 0;    // silence
 
-const int syl = 20;     // Pause between notes in milliseconds
-
-
-// Original tempo values converted to milliseconds.
-// In the original code, splay() used 10 microseconds per loop:
-// temp = 20000 loops = 200 ms
-// ftemp = 10000 loops = 100 ms
-// ltemp = 30000 loops = 300 ms
-// wtemp = 40000 loops = 400 ms
-const unsigned long temp  = 200;  // Normal note: 200 ms
-const unsigned long ftemp = temp/2;  // Short note: 100 ms
-const unsigned long ltemp = temp/1.5;  // Long note: 300 ms
-const unsigned long wtemp = temp*2;  // Very long note: 400 ms
+const unsigned long temp  = 200;       // Normal note: 200 ms
+const unsigned long ftemp = temp/2;    // Short note: 100 ms
+const unsigned long ltemp = temp/1.5;  // Long note
+const unsigned long wtemp = temp*2;    // Very long note: 400 ms
 
 const int syl = 20;  // Pause between notes in milliseconds
 
-struct Note
-{
-  long half;   // Hz, 0 = rest
-  int units;  // length in "units" (each song sets how long a unit is)
-};
+// Super Mario Bros. overworld theme
+std::list<std::array<int, 3>> s1 = {
+    {mi3, ftemp, syl}, {mi3, ftemp, syl}, {REST, ftemp, 0}, {mi3, ftemp, syl},
+    {REST, ftemp, 0}, {do3, ftemp, syl}, {mi3, ftemp, syl}, {REST, ftemp, 0},
+    {sol3, ftemp, syl}, {REST, ftemp*3, 0}, {sol2, ftemp, syl}, {REST, ftemp*3, 0},
+    {do3, ftemp, syl}, {REST, temp, 0}, {sol2, ftemp, syl}, {REST, temp, 0},
+    {mi2, ftemp, syl}, {REST, temp, 0},
+    {la2, ftemp, syl}, {REST, ftemp, 0}, {si2, ftemp, syl}, {REST, ftemp, 0},
+    {te2, ftemp, syl}, {la2, ftemp, syl}, {REST, ftemp, 0},
+    {sol2, ftemp, syl}, {mi3, ftemp, syl}, {sol3, ftemp, syl}, {la3, ftemp, syl},
+    {REST, ftemp, 0}, {fa3, ftemp, syl}, {sol3, ftemp, syl}, {REST, ftemp, 0},
+    {mi3, ftemp, syl}, {REST, ftemp, 0}, {do3, ftemp, syl}, {re3, ftemp, syl},
+    {si2, ftemp, syl}, {REST, ftemp*3, 0}};
+
+// Tetris Theme A / Korobeiniki
+std::list<std::array<int, 3>> s2 = {
+    {mi3, wtemp, syl}, {si2, temp, syl}, {do3, temp, syl}, {re3, wtemp, syl},
+    {do3, temp, syl}, {si2, temp, syl},
+    {la2, wtemp, syl}, {la2, temp, syl}, {do3, temp, syl}, {mi3, wtemp, syl},
+    {re3, temp, syl}, {do3, temp, syl},
+    {si2, temp*3, syl}, {do3, temp, syl}, {re3, wtemp, syl}, {mi3, wtemp, syl},
+    {do3, wtemp, syl}, {la2, wtemp, syl}, {la2, wtemp*2, syl},
+    {REST, temp, 0}, {re3, temp*3, syl}, {fa3, temp, syl}, {la3, wtemp, syl},
+    {sol3, temp, syl}, {fa3, temp, syl},
+    {mi3, temp*3, syl}, {do3, temp, syl}, {mi3, wtemp, syl}, {re3, temp, syl},
+    {do3, temp, syl},
+    {si2, wtemp, syl}, {si2, temp, syl}, {do3, temp, syl}, {re3, wtemp, syl},
+    {mi3, wtemp, syl},
+    {do3, wtemp, syl}, {la2, wtemp, syl}, {la2, wtemp*2, syl}};
+
+// Pokemon - approximate theme hook (tweak by ear if needed)
+std::list<std::array<int, 3>> s3 = {
+    {sol2, temp, syl}, {do3, temp, syl}, {do3, temp, syl}, {do3, temp, syl},
+    {re3, temp, syl}, {mi3, wtemp, syl},
+    {mi3, temp, syl}, {mi3, temp, syl}, {re3, temp, syl}, {mi3, temp, syl},
+    {sol3, wtemp, syl}, {REST, temp, 0},
+    {sol2, temp, syl}, {do3, temp, syl}, {do3, temp, syl}, {do3, temp, syl},
+    {re3, temp, syl}, {mi3, wtemp, syl},
+    {re3, temp, syl}, {do3, temp, syl}, {re3, temp, syl}, {mi3, temp, syl},
+    {do3, temp*3, syl}};
+
+// Zelda overworld theme, opening phrase
+std::list<std::array<int, 3>> s4 = {
+    {do3, wtemp*2, syl}, {sol2, temp, syl}, {sol2, temp, syl}, {do3, temp, syl},
+    {te2, ftemp, syl}, {le2, ftemp, syl}, {te2, wtemp*2, syl},
+    {do3, wtemp*2, syl}, {sol2, wtemp, syl}, {sol2, temp, syl}, {do3, temp, syl},
+    {te2, ftemp, syl}, {le2, ftemp, syl}, {te2, temp, syl},
+    {fa3, wtemp*2, syl}, {REST, temp, 0}, {do3, temp, syl}, {do3, temp, syl},
+    {fa3, temp, syl}, {mi3, ftemp, syl}, {re3, ftemp, syl},
+    {mi3, wtemp*2, syl}};
+
+std::list<std::array<int, 3>> s7 = {
+    {mi1, ftemp,syl}, {fa5, ftemp,syl}, {mi4, ftemp,syl}, {mi2, temp,syl},
+    {do1, ftemp,syl}, {fa1, temp,syl}, {re1, ftemp,syl}, {mi3, ftemp,syl},
+    {fa4, ftemp,syl}, {mi1, ftemp,syl}, {mi1, temp,syl}, {do1, ftemp,syl},
+    {fa1, temp,syl}, {re1, ftemp,syl}, {do1, ftemp,syl}};
+
+const int buttonCount = 5;
+const int buttonPins[buttonCount] = { BTN_MARIO, BTN_TETRIS, BTN_POKEMON, BTN_ZELDA, BTN_S7};
+int lastButtonState[buttonCount];
 
 void playNote(long noteHalfPeriod, unsigned long durationMs)
 {
@@ -99,155 +146,54 @@ void playNote(long noteHalfPeriod, unsigned long durationMs)
   digitalWrite(HP, LOW);
 }
 
-void playSong(const Note* song, size_t length, unsigned long unitMs)
+void playSong(const std::list<std::array<int, 3>>& song)
 {
-  for (size_t i = 0; i < length; i++)
+  for (const auto& i : song)
   {
-    unsigned long duration = song[i].units * unitMs;
-
-    if (song[i].half == REST)
+    if (i[0] == REST)
     {
-      delay(duration);
+      delay(i[1]);           // silence
     }
     else
     {
-      playNote(song[i].half, duration - syl);
-      delay(syl);
+      playNote(i[0], i[1]);  // play the note
     }
+    delay(i[2]);             // pause after the note
   }
+
   delay(150);
 }
 
-// ---------- Song data ----------
-
-// Super Mario Bros. overworld theme (1 unit = one step)
-const Note marioSong[] = {
-  {mi3,1},{mi3,1},{REST,1},{mi3,1},{REST,1},{do3,1},{mi3,1},{REST,1},
-  {sol3,1},{REST,3},{sol2,1},{REST,3},
-  {do3,1},{REST,2},{sol2,1},{REST,2},{mi2,1},{REST,2},
-  {la2,1},{REST,1},{si2,1},{REST,1},{te2,1},{la2,1},{REST,1},
-  {sol2,1},{mi3,1},{sol3,1},{la3,1},{REST,1},{fa3,1},{sol3,1},{REST,1},
-  {mi3,1},{REST,1},{do3,1},{re3,1},{si2,1},{REST,3}
-};
-
-// Tetris Theme A / Korobeiniki (1 unit = an eighth note)
-const Note tetrisSong[] = {
-  {mi3,2},{si2,1},{do3,1},{re3,2},{do3,1},{si2,1},
-  {la2,2},{la2,1},{do3,1},{mi3,2},{re3,1},{do3,1},
-  {si2,3},{do3,1},{re3,2},{mi3,2},
-  {do3,2},{la2,2},{la2,4},
-  {REST,1},{re3,3},{fa3,1},{la3,2},{sol3,1},{fa3,1},
-  {mi3,3},{do3,1},{mi3,2},{re3,1},{do3,1},
-  {si2,2},{si2,1},{do3,1},{re3,2},{mi3,2},
-  {do3,2},{la2,2},{la2,4}
-};
-
-// Pokemon - approximate theme hook (tweak by ear if needed)
-const Note pokemonSong[] = {
-  {sol2,2},{do3,2},{do3,2},{do3,2},{re3,2},{mi3,4},
-  {mi3,2},{mi3,2},{re3,2},{mi3,2},{sol3,4},{REST,2},
-  {sol2,2},{do3,2},{do3,2},{do3,2},{re3,2},{mi3,4},
-  {re3,2},{do3,2},{re3,2},{mi3,2},{do3,6}
-};
-
-// Zelda overworld theme, opening phrase (1 unit = a sixteenth note)
-const Note zeldaSong[] = {
-  {do3,8},{sol2,2},{sol2,2},{do3,2},{te2,1},{le2,1},{te2,8},
-  {do3,8},{sol2,4},{sol2,2},{do3,2},{te2,1},{le2,1},{te2,2},
-  {fa3,8},{REST,2},{do3,2},{do3,2},{fa3,2},{mi3,1},{re3,1},
-  {mi3,8}
-};
-
-const unsigned long marioUnit   = 110;
-const unsigned long tetrisUnit  = 160;
-const unsigned long pokemonUnit = 130;
-const unsigned long zeldaUnit   = 100;
-
-#define LEN(arr) (sizeof(arr) / sizeof(arr[0]))
-
-// ---------- Tracks ----------
 void mus1()  // Mario
 {
   Serial.println("Playing Mario");
-  playSong(marioSong, LEN(marioSong), marioUnit);
+  playSong(s1);
 }
 
 void mus2()  // Tetris
 {
   Serial.println("Playing Tetris");
-  playSong(tetrisSong, LEN(tetrisSong), tetrisUnit);
+  playSong(s2);
 }
 
 void mus3()  // Pokemon
 {
   Serial.println("Playing Pokemon");
-  playSong(pokemonSong, LEN(pokemonSong), pokemonUnit);
+  playSong(s3);
 }
 
 void mus4()  // Zelda
 {
   Serial.println("Playing Zelda");
-  playSong(zeldaSong, LEN(zeldaSong), zeldaUnit);
+  playSong(s4);
 }
-
-
-void mus7()
+void mus7()  // Original track
 {
   Serial.println("Playing track 7");
-
-  playNote(mi1, ftemp);
-  delay(syl);
-
-  playNote(fa5, ftemp);
-  delay(syl);
-
-  playNote(mi4, ftemp);
-  delay(syl);
-
-  playNote(mi2, temp);
-  delay(syl);
-
-  playNote(do1, ftemp);
-  delay(syl);
-
-  playNote(fa1, temp);
-  delay(syl);
-
-  playNote(re1, ftemp);
-  delay(syl);
-
-  playNote(mi3, ftemp);
-  delay(syl);
-
-  playNote(fa4, ftemp);
-  delay(syl);
-
-  playNote(mi1, ftemp);
-  delay(syl);
-
-  playNote(mi1, temp);
-  delay(syl);
-
-  playNote(do1, ftemp);
-  delay(syl);
-
-  playNote(fa1, temp);
-  delay(syl);
-
-  playNote(re1, ftemp);
-  delay(syl);
-
-  playNote(do1, ftemp);
-  delay(syl);
-
-  delay(150);
+  playSong(s7);
 }
 
-// ---------- Button handling ----------
-const int buttonCount = 4;
-const int buttonPins[buttonCount] = { BTN_MARIO, BTN_TETRIS, BTN_POKEMON, BTN_ZELDA };
-void (*buttonActions[buttonCount])() = { mus1, mus2, mus3, mus4 };
-int lastButtonState[buttonCount];
+void (*buttonActions[buttonCount])() = { mus1, mus2, mus3, mus4, mus7};
 
 void setup()
 {
@@ -255,7 +201,7 @@ void setup()
   delay(1000);
 
   pinMode(HP, OUTPUT);
-  pinMode(HP, INPUT_PULLUP);
+  digitalWrite(HP, LOW);
 
   for (int i = 0; i < buttonCount; i++)
   {
@@ -264,7 +210,7 @@ void setup()
   }
 
   Serial.println("ESP32 started");
-  Serial.println("Press the button to play the song");
+  Serial.println("Button 1 = Mario, 2 = Tetris, 3 = Pokemon, 4 = Zelda");
 }
 
 void loop()
@@ -274,7 +220,7 @@ void loop()
     int state = digitalRead(buttonPins[i]);
 
     // INPUT_PULLUP means LOW = button pressed.
-    // Detect only the transition from released to pressed.
+    // This detects only the transition from released to pressed.
     if (lastButtonState[i] == HIGH && state == LOW)
     {
       Serial.print("Button ");
@@ -283,7 +229,7 @@ void loop()
 
       buttonActions[i]();
 
-      // Re-read after the song so a press during playback doesn't trigger a replay.
+      // Re-read after the song so a press during playback doesn't replay it.
       lastButtonState[i] = digitalRead(buttonPins[i]);
       continue;
     }
