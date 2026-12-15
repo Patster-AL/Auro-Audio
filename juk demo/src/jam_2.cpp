@@ -11,7 +11,7 @@ const byte ROWS = 4; // The dimensions for the keypad.
 const byte COLS = 4; // A 4 by 4.
 
 #define SDA_PIN 21
-#define SCK_PIN 22
+#define SCL_PIN 22
 // The keypad layout
 char keys[ROWS][COLS] = {
     {'1', '2', '3', 'A'},
@@ -36,7 +36,7 @@ Keypad keypad = Keypad(
 // If the I2C scan finds the screen but it stays blank, see the SSD1306
 // replacement line in the accompanying instructions.
 U8G2_SH1106_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE,
-                                             SCK_PIN, SDA_PIN);
+                                             SCL_PIN, SDA_PIN);
 
 bool lastReading = HIGH;
 bool stableButtonState = HIGH;
@@ -181,7 +181,7 @@ void setup()
     delay(1000);
 
 
-    Wire.begin(SDA_PIN, SCK_PIN);
+    Wire.begin(SDA_PIN, SCL_PIN);
 
       // Arduino reports a 7-bit I2C address (usually 0x3C or 0x3D).
   int address = -1;
